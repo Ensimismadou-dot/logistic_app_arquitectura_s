@@ -1,0 +1,142 @@
+/* Variables y Base - Mantenemos la paleta corporativa */
+:root {
+    --primary-color: #FFC107;
+    --primary-hover: #FFB300;
+    --secondary-color: #0A2240;
+    --secondary-hover: #16365C;
+    --bg-light: #F4F6F8;
+    --bg-white: #FFFFFF;
+    --text-dark: #333333;
+    --text-light: #FFFFFF;
+    --border-color: #E0E0E0;
+    --status-recibido: #607D8B;
+    --status-transito: #FF9800;
+    --status-entregado: #4CAF50;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+body { background-color: var(--bg-light); color: var(--text-dark); display: flex; flex-direction: column; min-height: 100vh; }
+
+/* Navegación y Header */
+.app-header {
+    background-color: var(--secondary-color); color: var(--primary-color);
+    padding: 0 20px; height: 70px; display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15); z-index: 10;
+}
+.logo { font-size: 1.4rem; font-weight: 800; letter-spacing: 1px; display: flex; align-items: center; }
+.app-nav { display: flex; gap: 5px; }
+.nav-btn { background: none; border: none; color: var(--text-light); padding: 10px 15px; cursor: pointer; font-weight: 600; border-bottom: 4px solid transparent; transition: all 0.3s ease; }
+.nav-btn:hover, .nav-btn.active { color: var(--primary-color); }
+.nav-btn.active { border-bottom: 4px solid var(--primary-color); }
+
+.status-indicator { padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; }
+.status-indicator.online { background-color: #4CAF50; color: white; }
+.status-indicator.offline { background-color: #F44336; color: white; }
+
+/* SPA Layout */
+.app-main { flex: 1; overflow-y: auto; padding: 30px; }
+.app-module { display: none; animation: fadeIn 0.4s ease-out; }
+.app-module.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+h2 { margin-bottom: 25px; color: var(--secondary-color); font-weight: 700; border-left: 5px solid var(--primary-color); padding-left: 10px; }
+
+/* Estilos de Paneles, Formularios y Botones */
+.panel { background: var(--bg-white); border-radius: 8px; padding: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); border: 1px solid var(--border-color); }
+.panel h3 { margin-bottom: 20px; color: var(--secondary-color); border-bottom: 2px solid var(--primary-color); padding-bottom: 8px; display: inline-block; }
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.95rem; color: var(--secondary-color); }
+.form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid #B0BEC5; border-radius: 6px; font-size: 1rem; background-color: #FAFAFA; }
+.form-group input:focus, .form-group select:focus { outline: none; border-color: var(--secondary-color); background-color: white; box-shadow: 0 0 0 3px rgba(10, 34, 64, 0.1); }
+.btn { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.95rem; transition: all 0.3s; display: inline-block; }
+.btn-primary { background-color: var(--primary-color); color: var(--secondary-color); }
+.btn-primary:hover { background-color: var(--primary-hover); }
+.btn-danger { background-color: #F44336; color: white; }
+.btn-secondary { background-color: #90A4AE; color: white; }
+.btn-block { width: 100%; margin-top: 10px; }
+
+/* Tablas Data Grid */
+.dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 30px; }
+@media (min-width: 1024px) { .dashboard-grid { grid-template-columns: 350px 1fr; } }
+.table-responsive { overflow-x: auto; }
+.data-grid { width: 100%; border-collapse: collapse; }
+.data-grid th, .data-grid td { padding: 15px 12px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 0.95rem; }
+.data-grid th { background-color: var(--secondary-color); color: var(--text-light); font-weight: 600; }
+.data-grid tr:hover td { background-color: rgba(0,0,0,0.02); }
+.badge { padding: 5px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; color: white; text-transform: uppercase; }
+.status-recibido { background-color: var(--status-recibido); }
+.status-en-tránsito { background-color: var(--status-transito); }
+.status-entregado { background-color: var(--status-entregado); }
+.action-buttons { display: flex; gap: 5px; }
+
+/* Modulo Chofer */
+.driver-container { max-width: 600px; margin: 0 auto; }
+.large-select { font-size: 1.1rem !important; padding: 15px !important; }
+.task-card { background: white; border-radius: 10px; padding: 25px; margin-top: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); border-left: 6px solid var(--primary-color); }
+.task-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+.task-body { margin-bottom: 25px; color: #555; background: #F9F9F9; padding: 15px; border-radius: 6px; border: 1px dashed #CCC; }
+
+/* Timeline y Stepper Textual Avanzado (Sin Mapas) */
+.tracking-container { max-width: 700px; margin: 40px auto; text-align: center; }
+.search-box { display: flex; gap: 15px; margin-bottom: 40px; justify-content: center; }
+.search-box input { flex: 1; max-width: 400px; padding: 15px; font-size: 1.2rem; border: 2px solid #B0BEC5; border-radius: 8px; }
+.tracking-result { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-top: 5px solid var(--secondary-color); text-align: left; }
+.hidden { display: none !important; }
+
+.timeline { display: flex; flex-direction: column; align-items: flex-start; padding-left: 20px; max-width: 500px; margin: 0 auto; }
+.timeline-node { display: flex; align-items: center; gap: 20px; opacity: 0.3; transition: all 0.5s; height: 40px; }
+.timeline-node.active { opacity: 1; }
+.node-circle { width: 30px; height: 30px; border-radius: 50%; background-color: var(--border-color); border: 4px solid white; box-shadow: 0 0 0 2px #B0BEC5; z-index: 2; flex-shrink: 0; }
+.timeline-node.active .node-circle { background-color: var(--primary-color); box-shadow: 0 0 15px var(--primary-color), 0 0 0 3px var(--secondary-color); }
+.node-label { font-weight: 700; font-size: 1.1rem; color: #78909C; }
+.timeline-node.active .node-label { color: var(--secondary-color); }
+.timeline-line { width: 4px; height: 40px; background-color: #CFD8DC; margin: 0 0 0 13px; transition: all 0.5s; }
+.timeline-line.active { background-color: var(--primary-color); box-shadow: 0 0 8px var(--primary-color); }
+
+/* SISTEMA DE MODALES E INTERFACES OVERLAY */
+.modal-overlay {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(10, 34, 64, 0.85); z-index: 1000;
+    align-items: center; justify-content: center; backdrop-filter: blur(4px);
+}
+.modal-overlay.active { display: flex; animation: fadeInModal 0.2s ease-out; }
+.modal-content {
+    background: white; border-radius: 12px; padding: 30px;
+    width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3); position: relative;
+}
+.hidden-modal { display: none; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid var(--primary-color); padding-bottom: 10px; }
+.close-btn { background: none; border: none; font-size: 2rem; cursor: pointer; color: #666; line-height: 1; }
+.close-btn:hover { color: #F44336; }
+@keyframes fadeInModal { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+/* Estilos de la Firma Canvas */
+.canvas-container { border: 2px dashed #B0BEC5; border-radius: 8px; background: #FAFAFA; margin-bottom: 20px; touch-action: none; overflow: hidden; }
+#signature-pad { width: 100%; height: 250px; cursor: crosshair; display: block; }
+
+/* Auditoría e Historial en Modal */
+.audit-list { list-style: none; padding: 0; border-left: 3px solid var(--border-color); margin-left: 10px; padding-left: 20px; }
+.audit-list li { position: relative; margin-bottom: 15px; color: #555; }
+.audit-list li::before { content: ''; position: absolute; left: -29px; top: 3px; width: 12px; height: 12px; background: var(--primary-color); border-radius: 50%; border: 2px solid white; box-shadow: 0 0 0 1px var(--border-color); }
+.audit-date { font-size: 0.8rem; color: #999; display: block; }
+.sig-img { max-width: 100%; border: 1px solid #CCC; margin-top: 15px; border-radius: 4px; }
+
+/* ESTILOS DE IMPRESIÓN (Guía de Despacho) */
+.print-only { display: none; }
+@media print {
+    body { background: white; margin: 0; padding: 0; font-family: monospace; color: black; }
+    .app-header, .app-nav, .app-main, .modal-overlay { display: none !important; }
+    .print-only { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: white; }
+    
+    .label-box { border: 2px solid black; padding: 20px; width: 100%; max-width: 10cm; margin: 0 auto; box-sizing: border-box; }
+    .label-header { border-bottom: 2px solid black; margin-bottom: 15px; padding-bottom: 10px; text-align: center; font-size: 1.5rem; font-weight: bold; }
+    .label-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 1rem; border-bottom: 1px dashed #CCC; padding-bottom: 5px; }
+    
+    /* Generador CSS puro de Código de Barras */
+    .css-barcode { display: flex; height: 60px; margin: 20px auto; justify-content: center; width: 100%; }
+    .css-barcode div { background: black; height: 100%; margin-right: 2px; }
+    .bar-1 { width: 1px; } .bar-2 { width: 2px; } .bar-3 { width: 3px; } .bar-4 { width: 4px; }
+    
+    .label-footer { text-align: center; font-size: 0.8rem; margin-top: 20px; }
+}

@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA DESPACHO LOGISTIC</title>
+    <style>
+        /* 3. Tipografía Offline */
+        :root {
+            --sidebar-bg: #002b5e;
+            --main-bg: #f4f7f6;
+            --primary-yellow: #ffcc00;
+            --text-dark: #333333;
+            --text-light: #ffffff;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            background-color: var(--main-bg);
+            color: var(--text-dark);
+            overflow: hidden; /* Prevent body scroll, handle in main */
+        }
+
+        /* 1. Layout de Dashboard: Sidebar y Main */
+        .sidebar {
+            width: 250px;
+            background-color: var(--sidebar-bg);
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--main-bg);
+            overflow-y: auto;
+        }
+
+        /* Topbar Header inside Main Wrapper */
+        .topbar {
+            background-color: #ffffff;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+        
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-title {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--sidebar-bg);
+        }
+
+        .logo-subtitle {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        /* 4. Enlaces del menú lateral sin viñetas y con hover */
+        .sidebar-nav {
+            list-style: none; /* No viñetas */
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .sidebar-nav .nav-btn {
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .sidebar-nav .nav-btn:hover, .sidebar-nav .nav-btn.active {
+            background-color: rgba(255, 204, 0, 0.1); /* Iluminarse levemente */
+            color: var(--primary-yellow);
+            border-left: 4px solid var(--primary-yellow);
+        }
+
+        /* 4. Colores Corporativos: Botón principal amarillo con texto oscuro */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: background 0.3s;
+            text-align: center;
+        }
+
+        .btn-yellow {
+            background-color: var(--primary-yellow);
+            color: #000000; /* Texto oscuro */
+        }
+
+        .btn-yellow:hover {
+            background-color: #e6b800; /* Un poco más oscuro en hover */
+        }
+
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+
+        /* Main content area */
+        .main-content {
+            padding: 25px;
+            flex: 1;
+        }
+
+        .page-title {
+            margin-bottom: 25px;
+            color: var(--sidebar-bg);
+            font-size: 1.8rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        /* Layout grids */
+        .grid-2-col {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-2-col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 5. Tarjetas (Cards) */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); /* Sombra sutil */
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            margin-bottom: 20px;
+            font-size: 1.25rem;
+            color: var(--sidebar-bg);
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .card-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .card-header-flex .card-title {
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-bottom: 0;
+        }
+
+        /* Forms inside cards */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+            background-color: #fcfcfc;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--sidebar-bg);
+        }
+
+        /* 6. Tablas */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse; /* Bordes colapsados */
+            margin-top: 10px;
+        }
+
+        .data-table th, .data-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .data-table th {
+            background-color: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        /* Filas intercaladas */
+        .data-table tbody tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #f1f5f9;
+        }
+        
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .status-pending { background: #fef08a; color: #854d0e; }
+        .status-active { background: #bfdbfe; color: #1e40af; }
+        .status-completed { background: #bbf7d0; color: #166534; }
+
+        /* Module visibility */
+        .app-module {
+            display: none;
+        }
+        .app-module.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Modals and Overlays (Simplified for visual) */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 10px;
+            width: 100%;
+            max-width: 500px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            position: relative;
+            display: none;
+        }
+        
+        .modal-content:not(.hidden-modal) {
+            display: block;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 15px;
+        }
+
+        .modal-header h3 {
+            color: var(--sidebar-bg);
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #999;
+        }
+        .close-btn:hover { color: #333; }
+
+        .hidden { display: none !important; }
+        .print-only { display: none; }
+
+        @media print {
+            body {
+                background: none;
+                height: auto;
+                overflow: visible;
+                color: #000;
+            }
+            .sidebar, .topbar, .main-content, .modal-overlay, .app-header, .app-nav {
+                display: none !important;
+            }
+            .main-wrapper, .app-main {
+                background: none;
+                padding: 0;
+                margin: 0;
+                overflow: visible;
+                display: block;
+            }
+            .print-only {
+                display: block !important;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            .label-box {
+                width: 100%;
+                border: 2px solid #000;
+                padding: 20px;
+                font-family: monospace, sans-serif;
+                page-break-inside: avoid;
+            }
+            .label-header {
+                font-size: 1.5rem;
+                font-weight: bold;
+                text-align: center;
+                border-bottom: 2px solid #000;
+                padding-bottom: 15px;
+                margin-bottom: 20px;
+            }
+            .label-row {
+                font-size: 1.2rem;
+                margin-bottom: 10px;
+                display: flex;
+                justify-content: space-between;
+                border-bottom: 1px dashed #999;
+                padding-bottom: 5px;
+            }
+            .label-row strong {
+                color: #000;
+            }
+            .css-barcode {
+                display: flex;
+                height: 80px;
+                margin: 30px 0;
+                justify-content: center;
+                align-items: stretch;
+            }
+            .bar-1 { width: 2px; background: #000; margin-right: 2px; }
+            .bar-2 { width: 4px; background: #000; margin-right: 2px; }
+            .bar-3 { width: 1px; background: #000; margin-right: 2px; }
+            .bar-4 { width: 6px; background: #000; margin-right: 2px; }
+            .label-footer {
+                text-align: center;
+                font-size: 0.9rem;
+                margin-top: 20px;
+                border-top: 2px solid #000;
+                padding-top: 15px;
+            }
+        }
+        
+        /* Utility styles for specific sections */
+        .driver-profile-card {
+            background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 20px; max-width: 600px; margin: 0 auto 30px auto; box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .profile-row { display: flex; align-items: center; gap: 15px; }
+        .profile-avatar { width: 50px; height: 50px; border-radius: 50%; background: #f1f5f9; display: flex; align-items: center; justify-content: center; color: var(--sidebar-bg); }
+        .profile-info h3, .profile-info h4 { margin: 0; color: var(--sidebar-bg); }
+        .profile-info p { margin: 5px 0 0 0; color: #64748b; font-size: 0.9rem; }
+        .profile-divider { margin: 15px 0; border: none; border-top: 1px solid #e2e8f0; }
+        
+        .task-list { display: flex; flex-direction: column; gap: 15px; }
+        .task-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; border-left: 4px solid var(--sidebar-bg); }
+        .task-item.completed { border-left-color: #22c55e; opacity: 0.7; }
+        
+        .tracking-result { background: #fff; border-radius: 10px; padding: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .timeline { position: relative; padding-left: 30px; }
+        .timeline::before { content: ''; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; background: #e2e8f0; }
+        .timeline-item { position: relative; margin-bottom: 25px; }
+        .timeline-item::before { content: ''; position: absolute; left: -30px; top: 5px; width: 16px; height: 16px; border-radius: 50%; background: var(--sidebar-bg); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--sidebar-bg); }
+        .timeline-item.completed::before { background: #22c55e; box-shadow: 0 0 0 2px #22c55e; }
+        .timeline-content h4 { margin: 0 0 5px 0; color: var(--sidebar-bg); }
+        .timeline-content p { margin: 0; color: #64748b; font-size: 0.9rem; }
+        .timeline-content span { font-size: 0.8rem; color: #94a3b8; display: block; margin-top: 3px; }
+
+        canvas#signature-pad { border: 2px dashed #cbd5e1; border-radius: 8px; width: 100%; height: 200px; background: #f8fafc; cursor: crosshair; }
+    </style>
+</head>
+<body>
+    
+    <!-- SIDEBAR (IZQUIERDA) -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            LOGISTIK PRO
+        </div>
+        <ul class="sidebar-nav">
+            <li class="nav-btn active" data-target="module-operator" data-title="PANEL OPERADOR">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+                Panel Operador
+            </li>
+            <li class="nav-btn" data-target="module-fleet" data-title="GESTIÓN DE FLOTA">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                Gestión de Flota
+            </li>
+            <li class="nav-btn" data-target="module-driver" data-title="TERMINAL CHOFER">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                Terminal Chofer
+            </li>
+            <li class="nav-btn" data-target="module-client" data-title="TRACKING CLIENTE">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                Tracking Cliente
+            </li>
+        </ul>
+    </aside>
+
+    <!-- MAIN WRAPPER (DERECHA) -->
+    <div class="main-wrapper">
+        
+        <!-- HEADER (TOP BAR) -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="logo-icon" style="color:var(--sidebar-bg);">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                </div>
+                <div style="display:flex; flex-direction:column; justify-content:center;">
+                    <span class="logo-title">SISTEMA DESPACHO LOGISTIC</span>
+                    <span class="logo-subtitle">DASHBOARD EMPRESARIAL (LOGÍSTICA)</span>
+                </div>
+            </div>
+            
+            <div class="topbar-right" style="display:flex; align-items:center; gap:20px;">
+                <div style="display:flex; align-items:center; gap:8px; font-size:0.9rem; color:#166534; font-weight:500;">
+                    <div style="width:10px; height:10px; border-radius:50%; background:#22c55e;"></div>
+                    SISTEMA ONLINE
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; font-weight:500;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    Administrador
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <h1 class="page-title" id="page-title-display">PANEL OPERADOR</h1>
+
+            <div class="modules-container">
+                
+                <!-- MÓDULO OPERADOR -->
+                <section id="module-operator" class="app-module active">
+                    <div class="grid-2-col">
+                        <!-- Formulario de Despacho -->
+                        <div class="card" style="grid-column: 1 / -1; padding: 0; overflow: hidden; display: flex; flex-wrap: wrap;">
+                            <div style="flex: 1; min-width: 320px; padding: 25px;">
+                                <h3 class="card-title">Generar Nuevo Despacho</h3>
+                                <form id="form-new-dispatch">
+                                    <div class="form-group">
+                                        <label>Origen</label>
+                                        <input type="text" id="disp-origin" required placeholder="Ej: Centro de Distribución">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Destino Final</label>
+                                        <input type="text" id="disp-dest" required placeholder="Ej: Sucursal Norte">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Asignar Chofer</label>
+                                        <select id="disp-driver" required></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Asignar Vehículo</label>
+                                        <select id="disp-vehicle" required></select>
+                                    </div>
+                                    <button type="submit" class="btn btn-yellow btn-block">Crear Orden ➔</button>
+                                </form>
+                            </div>
+                            <div style="flex: 1; min-width: 320px; background: linear-gradient(135deg, #001f44 0%, #003a8c 100%); display: flex; justify-content: center; align-items: center; padding: 30px;">
+                                <img src="assets/imagen_panel.png" alt="" style="max-width: 80%; height: auto; filter: drop-shadow(0px 10px 15px rgba(0,0,0,0.5)); transform: perspective(800px) rotateY(-15deg) rotateX(5deg); transition: transform 0.4s ease-out;" onmouseover="this.style.transform='perspective(800px) rotateY(0deg) rotateX(0deg) scale(1.05)'" onmouseout="this.style.transform='perspective(800px) rotateY(-15deg) rotateX(5deg)'">
+                            </div>
+                        </div>
+                        
+                        <!-- Tabla de Despachos Activos -->
+                        <div class="card" style="grid-column: 1 / -1;">
+                            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                                <h3 class="card-title" style="margin: 0;">Despachos Activos</h3>
+                                <input type="text" id="search-dispatch" placeholder="Buscar por ID, Chofer o Destino..." style="padding: 10px 15px; border-radius: 8px; border: 1px solid #cbd5e1; width: 100%; max-width: 350px; font-size: 0.95rem; box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);">
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Tracking ID</th>
+                                            <th>Ruta Lógica</th>
+                                            <th>Conductor / Vehículo</th>
+                                            <th>Estado Actual</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="operator-dispatches-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MÓDULO GESTIÓN DE FLOTA -->
+                <section id="module-fleet" class="app-module">
+                    <div class="grid-2-col">
+                        <!-- Choferes -->
+                        <div class="card" style="grid-column: 1 / -1;">
+                            <div class="card-header-flex">
+                                <h3 class="card-title">Personal (Choferes)</h3>
+                                <button class="btn btn-yellow" onclick="App.openDriverModal()">+ Nuevo Chofer</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID Interno</th>
+                                            <th>Nombre Completo</th>
+                                            <th>Estado</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="fleet-drivers-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Vehículos -->
+                        <div class="card" style="grid-column: 1 / -1;">
+                            <div class="card-header-flex">
+                                <h3 class="card-title">Vehículos Registrados</h3>
+                                <button class="btn btn-yellow" onclick="App.openVehicleModal()">+ Nuevo Vehículo</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Patente / Placa</th>
+                                            <th>Modelo de Vehículo</th>
+                                            <th>Capacidad</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="fleet-vehicles-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MÓDULO TERMINAL CHOFER -->
+                <section id="module-driver" class="app-module">
+                    <div class="card" style="max-width: 600px; margin: 0 auto 30px auto;">
+                        <div class="form-group" style="margin:0;">
+                            <label>Identificación de Conductor</label>
+                            <select id="driver-selector" style="font-size:1.1rem; padding:14px; border-color:var(--sidebar-bg);"></select>
+                        </div>
+                    </div>
+
+                    <!-- Perfil de Conductor Activo -->
+                    <div id="driver-profile-card" class="driver-profile-card hidden">
+                        <div class="profile-row">
+                            <div class="profile-avatar">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            </div>
+                            <div class="profile-info">
+                                <h3 id="profile-driver-name">Nombre Conductor</h3>
+                                <p>Conductor en Ruta</p>
+                            </div>
+                        </div>
+                        <hr class="profile-divider">
+                        <div class="profile-row">
+                            <div class="profile-avatar" style="background:#e0f2fe; color:#0284c7;">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                            </div>
+                            <div class="profile-info">
+                                <h4 id="profile-vehicle-model">Modelo de Vehículo</h4>
+                                <p id="profile-vehicle-plate">Patente: XXXX-00</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="driver-tasks" class="task-list" style="max-width: 600px; margin: 0 auto;"></div>
+                </section>
+
+                <!-- MÓDULO TRACKING CLIENTE -->
+                <section id="module-client" class="app-module">
+                    <div class="card" style="max-width: 700px; margin: 0 auto; text-align:center;">
+                        <h3 class="card-title">Seguimiento de Paquetería</h3>
+                        <p style="color:#64748b; margin-bottom: 30px;">(Seguimiento Textual Logístico sin dependencias externas)</p>
+                        <div style="display:flex; gap: 15px; max-width:500px; margin:0 auto 40px auto;">
+                            <input type="text" id="tracking-input" placeholder="Ej: STK-2026-X" style="flex:1; padding:15px; font-size:1.1rem; border:2px solid #ccc; border-radius:8px;">
+                            <button id="btn-track" class="btn btn-yellow">Rastrear</button>
+                        </div>
+                        
+                        <div id="tracking-result" class="tracking-result hidden" style="text-align:left; border-top: 4px solid var(--sidebar-bg); padding-top:30px;">
+                            <h3 id="tracking-code-display" style="color:var(--sidebar-bg); margin-bottom:25px; text-align:center;"></h3>
+                            <div class="timeline" id="tracking-timeline-container">
+                                <!-- Nodos inyectados dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- OVERLAYS / MODALES -->
+    <div id="modal-overlay" class="modal-overlay">
+        
+        <!-- Auditoría -->
+        <div id="modal-details" class="modal-content hidden-modal">
+            <div class="modal-header">
+                <h3>Auditoría de Despacho</h3>
+                <button class="close-btn" onclick="App.closeModals()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <div id="details-content"></div>
+        </div>
+
+        <!-- Editar Despacho -->
+        <div id="modal-edit-dispatch" class="modal-content hidden-modal">
+            <div class="modal-header">
+                <h3>Editar Ruta y Asignación</h3>
+                <button class="close-btn" onclick="App.closeModals()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <form id="form-edit-dispatch">
+                <input type="hidden" id="edit-disp-codigo">
+                <div class="form-group">
+                    <label>Modificar Origen</label>
+                    <input type="text" id="edit-disp-origin" required>
+                </div>
+                <div class="form-group">
+                    <label>Modificar Destino</label>
+                    <input type="text" id="edit-disp-dest" required>
+                </div>
+                <div class="form-group">
+                    <label>Puntos de Control Intermedios (Separados por coma)</label>
+                    <input type="text" id="edit-disp-checkpoints" placeholder="Ej: Control Norte, Aduana Central">
+                </div>
+                <div class="form-group">
+                    <label>Reasignar Chofer</label>
+                    <select id="edit-disp-driver" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Reasignar Vehículo</label>
+                    <select id="edit-disp-vehicle" required></select>
+                </div>
+                <button type="submit" class="btn btn-yellow btn-block">Guardar Cambios</button>
+            </form>
+        </div>
+
+        <!-- Firma Digital -->
+        <div id="modal-signature" class="modal-content hidden-modal">
+            <div class="modal-header">
+                <h3>Comprobante Electrónico de Entrega</h3>
+                <button class="close-btn" onclick="App.closeModals()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <p style="margin-bottom: 15px; color: #64748b; font-size:0.95rem;">Firme dentro del recuadro para certificar la recepción conforme.</p>
+            <div class="canvas-container">
+                <canvas id="signature-pad"></canvas>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:20px;">
+                <button class="btn btn-yellow" onclick="App.clearSignature()" style="background:#e2e8f0; color:#333;">Limpiar Firma</button>
+                <button class="btn btn-yellow" onclick="App.saveSignature()">Confirmar Entrega ✓</button>
+            </div>
+        </div>
+
+        <!-- CRUD Chofer -->
+        <div id="modal-driver" class="modal-content hidden-modal">
+            <div class="modal-header">
+                <h3>Gestión de Chofer</h3>
+                <button class="close-btn" onclick="App.closeModals()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <form id="form-driver">
+                <input type="hidden" id="driver-id">
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" id="driver-name" required>
+                </div>
+                <button type="submit" class="btn btn-yellow btn-block">Guardar Registro</button>
+            </form>
+        </div>
+
+        <!-- CRUD Vehículo -->
+        <div id="modal-vehicle" class="modal-content hidden-modal">
+            <div class="modal-header">
+                <h3>Gestión de Vehículo</h3>
+                <button class="close-btn" onclick="App.closeModals()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <form id="form-vehicle">
+                <input type="hidden" id="vehicle-id">
+                <div class="form-group">
+                    <label>Patente / Placa</label>
+                    <input type="text" id="vehicle-plate" required>
+                </div>
+                <div class="form-group">
+                    <label>Modelo (Ej: Great Wall Poer)</label>
+                    <input type="text" id="vehicle-model" required>
+                </div>
+                <div class="form-group">
+                    <label>Capacidad Máxima (Ej: 1000kg)</label>
+                    <input type="text" id="vehicle-capacity" required>
+                </div>
+                <div class="form-group">
+                    <label>Descripción y Características Específicas</label>
+                    <textarea id="vehicle-desc" rows="3" placeholder="Ej: Peugeot Partner, modelo 2022, cilindrada 1.2, 4x2, color blanco, furgón de carga" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.95rem; resize: vertical; margin-top: 5px; background: #f8fafc; color: #0f172a;"></textarea>
+                </div>
+                <button type="submit" class="btn btn-yellow btn-block">Guardar Registro</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Print View -->
+    <div id="print-label-container" class="print-only"></div>
+
+    <script src="./db.js"></script>
+    <script src="./app.js"></script>
+</body>
+</html>

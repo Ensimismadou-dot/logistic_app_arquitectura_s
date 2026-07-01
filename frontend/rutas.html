@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Rutas - Sistema de Despacho</title>
+  <style>
+    *{ margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+    body{ display: flex; background-color: #f4f6f9; color: #333; }
+    .sidebar{ width: 250px; height: 100vh; background-color: #1e293b; color: white; padding: 20px; }
+    .sidebar h2{ margin-bottom: 30px; }
+    .sidebar ul{ list-style: none; }
+    .sidebar ul li{ padding: 10px; border-radius: 8px; transition: 0.3s; margin-bottom: 5px; }
+    .sidebar ul li:hover{ background-color: #334155; }
+    .sidebar ul li a { color: white; text-decoration: none; display: block; padding: 5px; }
+    .main-content { flex: 1; padding: 20px; }
+    .topbar{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+    .table-container{ background-color: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <h2>Despachos</h2>
+    <ul>
+      <li><a href="/">Dashboard</a></li>
+      <li><a href="/pedidos.html">Pedidos</a></li>
+      <li style="background-color: #334155;"><a href="/rutas.html">Rutas</a></li>
+      <li><a href="/vehiculos.html">Vehículos</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <h1>Monitor de Rutas</h1>
+    </div>
+    
+    <section class="table-container">
+      <h2>Mapa y Trazabilidad de Rutas</h2>
+      <br>
+      <p>Sección destinada para la futura integración de GPS o seguimiento en vivo de los camiones de despacho.</p>
+    </section>
+  </main>
+</body>
+</html>
